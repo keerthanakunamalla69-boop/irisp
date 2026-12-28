@@ -1,4 +1,5 @@
 
+
 * {
     margin: 0;
     padding: 0;
@@ -6,8 +7,8 @@
 }
 
 body {
-    font-family: 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, #e0f2fe, #f3e8ff);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #ede9fe);
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -18,26 +19,26 @@ body {
 .container {
     width: 100%;
     max-width: 650px;
-    text-align: center;
 }
 
 header {
+    text-align: center;
     margin-bottom: 25px;
 }
 
-.logo {
-    font-size: 45px;
+.flower {
+    font-size: 50px;
     margin-bottom: 10px;
 }
 
 header h1 {
     color: #312e81;
     font-size: 32px;
+    margin-bottom: 8px;
 }
 
 header p {
     color: #64748b;
-    margin-top: 8px;
 }
 
 .card {
@@ -45,7 +46,6 @@ header p {
     padding: 35px;
     border-radius: 20px;
     box-shadow: 0 15px 45px rgba(49, 46, 129, 0.12);
-    text-align: left;
 }
 
 .card h2 {
@@ -113,6 +113,7 @@ button:disabled {
 }
 
 .result {
+    display: none;
     margin-top: 25px;
     padding: 22px;
     background: #f0fdf4;
@@ -125,8 +126,8 @@ button:disabled {
     color: #166534;
 }
 
-.flower-icon {
-    font-size: 38px;
+.result-flower {
+    font-size: 40px;
     margin: 12px;
 }
 
@@ -140,10 +141,6 @@ button:disabled {
     margin-top: 8px;
 }
 
-.hidden {
-    display: none;
-}
-
 .error {
     color: #dc2626;
     margin-top: 15px;
@@ -151,12 +148,14 @@ button:disabled {
 }
 
 footer {
+    text-align: center;
     margin-top: 25px;
     color: #64748b;
     font-size: 13px;
 }
 
-@media(max-width: 500px) {
+@media (max-width: 500px) {
+
     .input-grid {
         grid-template-columns: 1fr;
     }
@@ -168,4 +167,5 @@ footer {
     header h1 {
         font-size: 26px;
     }
+
 }

@@ -1,135 +1,151 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Iris AI Predictor</title>
+
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <header>
-        <div class="logo">🌸</div>
-        <h1>Iris AI Predictor</h1>
-        <p>Machine Learning Flower Classification</p>
-    </header>
+        <header>
+            <div class="flower">🌸</div>
+            <h1>Iris AI Predictor</h1>
+            <p>Machine Learning Flower Classification</p>
+        </header>
 
-    <main class="card">
+        <div class="card">
 
-        <h2>Flower Measurements</h2>
-        <p class="subtitle">
-            Enter the flower measurements to predict its species.
-        </p>
+            <h2>Flower Measurements</h2>
 
-        <form id="irisForm">
+            <p class="subtitle">
+                Enter the flower measurements to predict its species.
+            </p>
 
-            <div class="input-grid">
+            <form id="irisForm">
 
-                <div class="input-group">
-                    <label>Sepal Length (cm)</label>
-                    <input type="number" step="any"
-                        id="sepal_length" placeholder="5.1" min="0.01" required>
+                <div class="input-grid">
+
+                    <div class="input-group">
+                        <label>Sepal Length (cm)</label>
+                        <input type="number" id="sepal_length"
+                            step="any" min="0.01"
+                            placeholder="Example: 5.1" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Sepal Width (cm)</label>
+                        <input type="number" id="sepal_width"
+                            step="any" min="0.01"
+                            placeholder="Example: 3.5" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Petal Length (cm)</label>
+                        <input type="number" id="petal_length"
+                            step="any" min="0.01"
+                            placeholder="Example: 1.4" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Petal Width (cm)</label>
+                        <input type="number" id="petal_width"
+                            step="any" min="0.01"
+                            placeholder="Example: 0.2" required>
+                    </div>
+
                 </div>
 
-                <div class="input-group">
-                    <label>Sepal Width (cm)</label>
-                    <input type="number" step="any"
-                        id="sepal_width" placeholder="3.5" min="0.01" required>
-                </div>
+                <button type="submit" id="predictBtn">
+                    Predict Flower Species →
+                </button>
 
-                <div class="input-group">
-                    <label>Petal Length (cm)</label>
-                    <input type="number" step="any"
-                        id="petal_length" placeholder="1.4" min="0.01" required>
-                </div>
+            </form>
 
-                <div class="input-group">
-                    <label>Petal Width (cm)</label>
-                    <input type="number" step="any"
-                        id="petal_width" placeholder="0.2" min="0.01" required>
-                </div>
-
+            <div id="result" class="result">
+                <div class="result-flower">🌺</div>
+                <h3>Prediction Result</h3>
+                <h2 id="prediction"></h2>
+                <p>Prediction completed successfully!</p>
             </div>
 
-            <button type="submit" id="predictBtn">
-                Predict Flower Species →
-            </button>
+            <div id="error" class="error"></div>
 
-        </form>
-
-        <div id="result" class="result hidden">
-            <h3>Prediction Result</h3>
-            <div class="flower-icon">🌺</div>
-            <h2 id="prediction"></h2>
-            <p id="message"></p>
         </div>
 
-        <p id="error" class="error"></p>
+        <footer>
+            Powered by FastAPI | Joblib | Machine Learning
+        </footer>
 
-    </main>
+    </div>
 
-    <footer>
-        Powered by FastAPI & Machine Learning
-    </footer>
+    <script>
 
-</div>
+        document.getElementById("irisForm").addEventListener(
+            "submit", async function(event) {
 
-<script>
-const form = document.getElementById("irisForm");
+            event.preventDefault();
 
-form.addEventListener("submit", async function(event) {
-    event.preventDefault();
+            const button = document.getElementById("predictBtn");
+            const result = document.getElementById("result");
+            const error = document.getElementById("error");
 
-    const button = document.getElementById("predictBtn");
-    const result = document.getElementById("result");
-    const error = document.getElementById("error");
+            result.style.display = "none";
+            error.textContent = "";
 
-    error.textContent = "";
-    result.classList.add("hidden");
-    button.disabled = true;
-    button.textContent = "Predicting...";
+            button.disabled = true;
+            button.textContent = "Predicting...";
 
-    const data = {
-        sepal_length: Number(document.getElementById("sepal_length").value),
-        sepal_width: Number(document.getElementById("sepal_width").value),
-        petal_length: Number(document.getElementById("petal_length").value),
-        petal_width: Number(document.getElementById("petal_width").value)
-    };
+            const data = {
+                sepal_length: Number(document.getElementById("sepal_length").value),
+                sepal_width: Number(document.getElementById("sepal_width").value),
+                petal_length: Number(document.getElementById("petal_length").value),
+                petal_width: Number(document.getElementById("petal_width").value)
+            };
 
-    try {
-        const response = await fetch("/predict", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(data)
+            try {
+
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const output = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(output.detail || "Prediction failed");
+                }
+
+                document.getElementById("prediction").textContent =
+                    output.prediction;
+
+                result.style.display = "block";
+
+            } catch(err) {
+
+                error.textContent = err.message;
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Predict Flower Species →";
+
+            }
+
         });
 
-        const output = await response.json();
-
-        if (!response.ok) {
-            throw new Error(output.detail || "Prediction failed");
-        }
-
-        document.getElementById("prediction").textContent =
-            output.prediction;
-
-        document.getElementById("message").textContent =
-            output.message;
-
-        result.classList.remove("hidden");
-
-    } catch (err) {
-        error.textContent = err.message;
-    } finally {
-        button.disabled = false;
-        button.textContent = "Predict Flower Species →";
-    }
-});
-</script>
+    </script>
 
 </body>
 </html>
