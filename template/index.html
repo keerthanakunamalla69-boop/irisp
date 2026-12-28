@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris AI Predictor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">🌸</div>
+        <h1>Iris AI Predictor</h1>
+        <p>Machine Learning Flower Classification</p>
+    </header>
+
+    <main class="card">
+
+        <h2>Flower Measurements</h2>
+        <p class="subtitle">
+            Enter the flower measurements to predict its species.
+        </p>
+
+        <form id="irisForm">
+
+            <div class="input-grid">
+
+                <div class="input-group">
+                    <label>Sepal Length (cm)</label>
+                    <input type="number" step="any"
+                        id="sepal_length" placeholder="5.1" min="0.01" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Sepal Width (cm)</label>
+                    <input type="number" step="any"
+                        id="sepal_width" placeholder="3.5" min="0.01" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Petal Length (cm)</label>
+                    <input type="number" step="any"
+                        id="petal_length" placeholder="1.4" min="0.01" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Petal Width (cm)</label>
+                    <input type="number" step="any"
+                        id="petal_width" placeholder="0.2" min="0.01" required>
+                </div>
+
+            </div>
+
+            <button type="submit" id="predictBtn">
+                Predict Flower Species →
+            </button>
+
+        </form>
+
+        <div id="result" class="result hidden">
+            <h3>Prediction Result</h3>
+            <div class="flower-icon">🌺</div>
+            <h2 id="prediction"></h2>
+            <p id="message"></p>
+        </div>
+
+        <p id="error" class="error"></p>
+
+    </main>
+
+    <footer>
+        Powered by FastAPI & Machine Learning
+    </footer>
+
+</div>
+
+<script>
+const form = document.getElementById("irisForm");
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("predictBtn");
+    const result = document.getElementById("result");
+    const error = document.getElementById("error");
+
+    error.textContent = "";
+    result.classList.add("hidden");
+    button.disabled = true;
+    button.textContent = "Predicting...";
+
+    const data = {
+        sepal_length: Number(document.getElementById("sepal_length").value),
+        sepal_width: Number(document.getElementById("sepal_width").value),
+        petal_length: Number(document.getElementById("petal_length").value),
+        petal_width: Number(document.getElementById("petal_width").value)
+    };
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const output = await response.json();
+
+        if (!response.ok) {
+            throw new Error(output.detail || "Prediction failed");
+        }
+
+        document.getElementById("prediction").textContent =
+            output.prediction;
+
+        document.getElementById("message").textContent =
+            output.message;
+
+        result.classList.remove("hidden");
+
+    } catch (err) {
+        error.textContent = err.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Predict Flower Species →";
+    }
+});
+</script>
+
+</body>
+</html>
